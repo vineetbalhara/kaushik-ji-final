@@ -1,69 +1,79 @@
 """
-mailer.py — Real email notifications via SMTP (Gmail).
+mailer.py — Real email notifications via Brevo's HTTPS email API.
 
 Sends order-confirmation and order-status emails to customers, and a
 copy of every new order to the restaurant's inbox, kaushik.official123@gmail.com.
 
+Uses Brevo (brevo.com) instead of raw SMTP because several free hosting
+plans (e.g. Render's free web services) block outbound traffic on SMTP
+ports 25/465/587. Brevo's API runs over normal HTTPS (port 443), which
+is never blocked, so this works on any free host.
+
 Reads credentials from environment variables so no secrets live in the
 code:
 
-    MAIL_USERNAME        the Gmail address emails are sent FROM
-                          (defaults to kaushik.official123@gmail.com)
-    MAIL_APP_PASSWORD    a 16-character Gmail *App Password* — NOT the
-                          normal account password (Gmail requires 2-Step
-                          Verification to be enabled, then an App
-                          Password generated at
-                          myaccount.google.com/apppasswords)
-    MAIL_SERVER          defaults to smtp.gmail.com
-    MAIL_PORT            defaults to 465 (SMTP over SSL)
+    BREVO_API_KEY     API key generated at
+                       app.brevo.com → Settings → SMTP & API → API Keys
+    MAIL_USERNAME      the verified sender address emails come FROM
+                       (defaults to kaushik.official123@gmail.com — this
+                       address must be verified as a sender in Brevo)
 
-If MAIL_APP_PASSWORD isn't set (e.g. running locally for development),
+If BREVO_API_KEY isn't set (e.g. running locally for development),
 send_email() simply logs what it would have sent and returns False —
 it never raises, so a missing/misconfigured mail provider can't break
 checkout or the admin panel.
 
-To enable for real: turn on 2-Step Verification on the
-kaushik.official123@gmail.com account, generate an App Password, and
-set MAIL_USERNAME / MAIL_APP_PASSWORD in your hosting provider's
+To enable for real: sign up free at brevo.com (no credit card, 300
+emails/day forever), verify kaushik.official123@gmail.com as a sender,
+generate an API key, and set BREVO_API_KEY in your hosting provider's
 dashboard (e.g. Render → Environment).
 """
 import os
-import smtplib
-from email.message import EmailMessage
+
+try:
+    import requests
+except ImportError:  # pragma: no cover - requests is in requirements.txt
+    requests = None
 
 RESTAURANT_EMAIL = "kaushik.official123@gmail.com"
 
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY")
 MAIL_USERNAME = os.environ.get("MAIL_USERNAME", RESTAURANT_EMAIL)
-MAIL_APP_PASSWORD = os.environ.get("MAIL_APP_PASSWORD")
-MAIL_SERVER = os.environ.get("MAIL_SERVER", "smtp.gmail.com")
-MAIL_PORT = int(os.environ.get("MAIL_PORT", "465"))
+BREVO_API_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 def is_configured():
-    return bool(MAIL_USERNAME and MAIL_APP_PASSWORD)
+    return bool(BREVO_API_KEY and requests is not None)
 
 
 def send_email(to_address, subject, body):
-    """Send a plain-text email. Returns True on success, False otherwise
-    (including when the mail account isn't configured — expected during
-    local dev). Never raises."""
+    """Send a plain-text email via Brevo's HTTPS API. Returns True on
+    success, False otherwise (including when the mail account isn't
+    configured — expected during local dev). Never raises."""
     if not to_address:
         return False
 
     if not is_configured():
-        print(f"[Email skipped — mail account not configured] To: {to_address} | Subject: {subject}\n{body}")
+        print(f"[Email skipped — Brevo not configured] To: {to_address} | Subject: {subject}\n{body}")
         return False
 
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = f"Kaushik Ji's Kitchen <{MAIL_USERNAME}>"
-    msg["To"] = to_address
-    msg.set_content(body)
+    payload = {
+        "sender": {"name": "Kaushik Ji's Kitchen", "email": MAIL_USERNAME},
+        "to": [{"email": to_address}],
+        "subject": subject,
+        "textContent": body,
+    }
+    headers = {
+        "accept": "application/json",
+        "api-key": BREVO_API_KEY,
+        "content-type": "application/json",
+    }
 
     try:
-        with smtplib.SMTP_SSL(MAIL_SERVER, MAIL_PORT, timeout=10) as server:
-            server.login(MAIL_USERNAME, MAIL_APP_PASSWORD)
-            server.send_message(msg)
+        resp = requests.post(BREVO_API_URL, json=payload, headers=headers, timeout=10)
+        if resp.status_code not in (200, 201):
+            print(f"[Email failed] {resp.status_code}: {resp.text}")
+            return False
         return True
     except Exception as exc:  # network errors, auth failures, etc.
         print(f"[Email error] {exc}")
