@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Log In - {{ restaurant.name }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Log In</h1>
+  <p>Welcome back — log in to view your orders.</p>
+</div>
+
+<section>
+  <form method="post" class="form-card auth-form">
+    <label>Email
+      <input type="email" name="email" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" required>
+    </label>
+    <button class="btn" type="submit">Log In</button>
+    <p class="auth-switch">Don't have an account? <a href="{{ url_for('accounts.register') }}">Sign up</a></p>
+  </form>
+</section>
+
+{% endblock %}

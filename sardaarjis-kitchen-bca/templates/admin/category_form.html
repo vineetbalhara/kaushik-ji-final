@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Edit" if category else "Add" }} Category - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>{{ "Edit" if category else "Add" }} Category</h1>
+
+<form method="post" class="form-card">
+  <label>Title
+    <input type="text" name="title" value="{{ category.title if category else '' }}" required>
+  </label>
+  <label>Slug (used in the URL, e.g. "punjabi")
+    <input type="text" name="slug" value="{{ category.slug if category else '' }}" required>
+  </label>
+  <label>Subtitle
+    <textarea name="subtitle" rows="2" required>{{ category.subtitle if category else '' }}</textarea>
+  </label>
+  <label>Rating (e.g. "4.8")
+    <input type="text" name="rating" value="{{ category.rating if category else '' }}" required>
+  </label>
+  <label>Prep Time (e.g. "20-30 min")
+    <input type="text" name="prep_time" value="{{ category.prep_time if category else '' }}" required>
+  </label>
+  <label>Image URL (shown on the homepage specialty card)
+    <input type="text" name="image_url" value="{{ category.image_url if category else '' }}" placeholder="https://...">
+  </label>
+  <button class="btn" type="submit">{{ "Save Changes" if category else "Add Category" }}</button>
+  <a href="{{ url_for('admin.categories_list') }}">Cancel</a>
+</form>
+
+{% endblock %}

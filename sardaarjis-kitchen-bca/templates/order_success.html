@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed - Kaushik Ji's Kitchen{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Order Confirmed 🎉</h1>
+  <p>Thank you, {{ order.customer_name }}! Your order #{{ order.id }} has been received.</p>
+</div>
+
+<section>
+  <div class="order-summary">
+    <h3>Order #{{ order.id }} — {{ order.status }}</h3>
+    <ul class="order-summary-list">
+      {% for item in items %}
+      <li>{% if item.image_url %}<img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.item_name }}">{% endif %} {{ item.item_name }} × {{ item.quantity }} — ₹{{ item.price * item.quantity }}</li>
+      {% endfor %}
+    </ul>
+    <p class="cart-total">Total: ₹{{ order.total_amount }}</p>
+    <p>Delivering to: {{ order.address }}<br>Phone: {{ order.phone }}</p>
+    <p>Payment: {{ order.payment_method }}{% if order.payment_method == 'UPI' and order.payment_reference %} (UTR: {{ order.payment_reference }}){% endif %}</p>
+  </div>
+  <a class="btn" href="{{ url_for('home') }}">Back to Home</a>
+</section>
+
+{% endblock %}

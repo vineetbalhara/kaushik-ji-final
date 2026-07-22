@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My Account - {{ restaurant.name }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Hi, {{ current_user.name }}</h1>
+  <p>{{ current_user.email }} · {{ current_user.phone }}</p>
+</div>
+
+<section>
+  <h2>Your Orders</h2>
+  {% if orders %}
+  <table class="data-table">
+    <thead><tr><th>Order</th><th>Total</th><th>Status</th><th>Placed</th><th></th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>#{{ order.id }}</td>
+        <td>₹{{ order.total_amount }}</td>
+        <td><span class="status status-{{ order.status | replace(' ', '-') | lower }}">{{ order.status }}</span></td>
+        <td>{{ order.created_at }}</td>
+        <td><a href="{{ url_for('accounts.order_track', order_id=order.id) }}">Track / Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>You haven't placed any orders yet. <a href="/punjabi">Browse the menu</a> to get started.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

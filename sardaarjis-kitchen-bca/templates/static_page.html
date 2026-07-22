@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} - {{ restaurant.name }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>{{ page.title }}</h1>
+  {% if page.subtitle %}<p>{{ page.subtitle }}</p>{% endif %}
+</div>
+
+<section class="static-page">
+  {% for sec in page.sections %}
+    <h2>{{ sec.heading }}</h2>
+    {% if sec.paragraphs %}
+      {% for para in sec.paragraphs %}
+        <p>{{ para }}</p>
+      {% endfor %}
+    {% endif %}
+    {% if sec.list %}
+      <ul>
+        {% for point in sec.list %}
+          <li>{{ point }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endfor %}
+
+  <a class="btn" href="{{ url_for('home') }}" style="margin-top: 20px; display: inline-block;">Back to Home</a>
+</section>
+
+{% endblock %}

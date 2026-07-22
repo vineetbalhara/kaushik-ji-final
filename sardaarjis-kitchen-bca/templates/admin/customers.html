@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Customers - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>Customers</h1>
+
+<table class="data-table">
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Joined</th></tr></thead>
+  <tbody>
+    {% for c in customers %}
+    <tr>
+      <td>#{{ c.id }}</td>
+      <td>{{ c.name }}</td>
+      <td>{{ c.email }}</td>
+      <td>{{ c.phone }}</td>
+      <td>{{ c.order_count }}</td>
+      <td>₹{{ c.total_spent }}</td>
+      <td>{{ c.created_at }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No registered customers yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

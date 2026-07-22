@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}Offers - Admin{% endblock %}
+{% block admin_content %}
+
+<div class="admin-header-row">
+  <h1>Offers</h1>
+  <a class="btn" href="{{ url_for('admin.offer_add') }}">+ Add Offer</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>Heading</th><th>Button</th><th>Link</th><th>Order</th><th>Active</th><th></th></tr></thead>
+  <tbody>
+    {% for o in offers %}
+    <tr>
+      <td>{{ o.heading }}</td>
+      <td>{{ o.cta_label }}</td>
+      <td>{{ o.cta_href }}</td>
+      <td>{{ o.sort_order }}</td>
+      <td>{{ "Yes" if o.is_active else "No" }}</td>
+      <td>
+        <a href="{{ url_for('admin.offer_edit', offer_id=o.id) }}">Edit</a>
+        &nbsp;
+        <form method="post" action="{{ url_for('admin.offer_delete', offer_id=o.id) }}" class="inline-form" onsubmit="return confirm('Delete this offer?');">
+          <button class="link-btn btn-danger-text" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No offers yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

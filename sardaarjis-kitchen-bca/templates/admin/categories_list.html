@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Categories - Admin{% endblock %}
+{% block admin_content %}
+
+<div class="admin-header-row">
+  <h1>Categories</h1>
+  <a class="btn" href="{{ url_for('admin.category_add') }}">+ Add Category</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th>Title</th><th>Slug</th><th>Subtitle</th><th>Rating</th><th>Prep Time</th><th>Items</th><th></th></tr></thead>
+  <tbody>
+    {% for c in categories %}
+    <tr>
+      <td>{{ c.title }}</td>
+      <td>/{{ c.slug }}</td>
+      <td>{{ c.subtitle }}</td>
+      <td>{{ c.rating }} ★</td>
+      <td>{{ c.prep_time }}</td>
+      <td>{{ c.item_count }}</td>
+      <td>
+        <a href="{{ url_for('admin.category_edit', category_id=c.id) }}">Edit</a>
+        &nbsp;
+        <form method="post" action="{{ url_for('admin.category_delete', category_id=c.id) }}" class="inline-form" onsubmit="return confirm('Delete this category?');">
+          <button class="link-btn btn-danger-text" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No categories yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

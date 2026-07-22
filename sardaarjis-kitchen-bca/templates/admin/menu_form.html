@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Edit" if item else "Add" }} Menu Item - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>{{ "Edit" if item else "Add" }} Menu Item</h1>
+
+<form method="post" class="form-card" enctype="multipart/form-data">
+  <label>Name
+    <input type="text" name="name" value="{{ item.name if item else '' }}" required>
+  </label>
+  <label>Description
+    <textarea name="description" rows="3" required>{{ item.description if item else '' }}</textarea>
+  </label>
+  <label>Price (₹)
+    <input type="number" name="price" min="1" value="{{ item.price if item else '' }}" required>
+  </label>
+  <label>Category
+    <select name="category_id" required>
+      {% for c in categories %}
+      <option value="{{ c.id }}" {% if item and item.category_id == c.id %}selected{% endif %}>{{ c.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Badge (optional, e.g. "New", "20% OFF")
+    <input type="text" name="badge" value="{{ item.badge if item else '' }}">
+  </label>
+  <label>Photo
+    <input type="file" name="image_file" accept="image/png,image/jpeg,image/webp,image/gif">
+  </label>
+  <p class="field-hint">Upload a photo from your device, or paste a link below instead. Uploading a file will replace the link.</p>
+  <label>Photo URL
+    <input type="url" name="image_url" id="image_url" value="{{ item.image_url if item else '' }}" placeholder="https://...">
+  </label>
+  {% if item and item.image_url %}
+  <img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.name }}">
+  {% endif %}
+  {% if item %}
+  <label class="checkbox-label">
+    <input type="checkbox" name="is_available" {% if item.is_available %}checked{% endif %}>
+    Available on menu
+  </label>
+  {% endif %}
+  <button class="btn" type="submit">{{ "Save Changes" if item else "Add Item" }}</button>
+  <a href="{{ url_for('admin.menu_list') }}">Cancel</a>
+</form>
+
+{% endblock %}

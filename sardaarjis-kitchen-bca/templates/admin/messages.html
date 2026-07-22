@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Messages - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>Contact Messages</h1>
+
+<table class="data-table">
+  <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Received</th></tr></thead>
+  <tbody>
+    {% for m in messages %}
+    <tr>
+      <td>{{ m.name }}</td>
+      <td>{{ m.email }}</td>
+      <td>{{ m.message }}</td>
+      <td>{{ m.created_at }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No messages yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

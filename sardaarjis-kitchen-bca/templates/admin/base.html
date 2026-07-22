@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin - Kaushik Ji's Kitchen{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <h2>Kaushik Ji's</h2>
+    <p class="muted small">Admin Panel</p>
+    <nav>
+      <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('admin.menu_list') }}">Menu Items</a>
+      <a href="{{ url_for('admin.categories_list') }}">Categories</a>
+      <a href="{{ url_for('admin.offers_list') }}">Offers</a>
+      <a href="{{ url_for('admin.orders_list') }}">Orders</a>
+      <a href="{{ url_for('admin.reviews_list') }}">Reviews</a>
+      <a href="{{ url_for('admin.customers_list') }}">Customers</a>
+      <a href="{{ url_for('admin.messages_list') }}">Messages</a>
+      <a href="{{ url_for('home') }}">View Site</a>
+      <a href="{{ url_for('admin.logout') }}">Log Out</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+
+</body>
+</html>

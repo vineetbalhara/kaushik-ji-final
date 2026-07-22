@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Order #{{ order.id }} - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>Order #{{ order.id }}</h1>
+
+<div class="order-summary">
+  <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+  <p><strong>Phone:</strong> {{ order.phone }}</p>
+  <p><strong>Address:</strong> {{ order.address }}</p>
+  <p><strong>Payment:</strong> {{ order.payment_method }}{% if order.payment_method == 'UPI' and order.payment_reference %} — UTR: {{ order.payment_reference }}{% endif %}</p>
+  <p><strong>Placed:</strong> {{ order.created_at }}</p>
+
+  <h3>Items</h3>
+  <ul class="order-summary-list">
+    {% for item in items %}
+    <li>{% if item.image_url %}<img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.item_name }}">{% endif %} {{ item.item_name }} × {{ item.quantity }} — ₹{{ item.price * item.quantity }}</li>
+    {% endfor %}
+  </ul>
+  <p class="cart-total">Total: ₹{{ order.total_amount }}</p>
+
+  <form method="post" action="{{ url_for('admin.order_update_status', order_id=order.id) }}" class="inline-form">
+    <label>Status
+      <select name="status">
+        {% for s in ["Pending", "Preparing", "Out for Delivery", "Delivered", "Cancelled"] %}
+        <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-sm" type="submit">Update Status</button>
+  </form>
+</div>
+
+<a href="{{ url_for('admin.orders_list') }}">← Back to Orders</a>
+
+{% endblock %}

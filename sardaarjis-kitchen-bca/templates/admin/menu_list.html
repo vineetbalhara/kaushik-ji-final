@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block title %}Menu Items - Admin{% endblock %}
+{% block admin_content %}
+
+<div class="admin-header-row">
+  <h1>Menu Items</h1>
+  <a class="btn" href="{{ url_for('admin.menu_add') }}">+ Add Item</a>
+</div>
+
+<table class="data-table">
+  <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Badge</th><th>Available</th><th></th></tr></thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{% if item.image_url %}<img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %}</td>
+      <td>{{ item.name }}</td>
+      <td>{{ item.category_title }}</td>
+      <td>₹{{ item.price }}</td>
+      <td>{{ item.badge or "—" }}</td>
+      <td>{{ "Yes" if item.is_available else "No" }}</td>
+      <td>
+        <a href="{{ url_for('admin.menu_edit', item_id=item.id) }}">Edit</a>
+        &nbsp;
+        <form method="post" action="{{ url_for('admin.menu_delete', item_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this item?');">
+          <button class="link-btn btn-danger-text" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No menu items yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

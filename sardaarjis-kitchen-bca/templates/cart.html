@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Your Cart - Kaushik Ji's Kitchen{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Your Cart</h1>
+</div>
+
+<section>
+  {% if cart %}
+  <table class="data-table">
+    <thead>
+      <tr><th></th><th>Item</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for item_id, item in cart.items() %}
+      <tr>
+        <td>{% if item.image_url %}<img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %}</td>
+        <td>{{ item.name }}</td>
+        <td>₹{{ item.price }}</td>
+        <td>
+          <form method="post" action="{{ url_for('cart_update', item_id=item_id) }}" class="inline-form">
+            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="20" class="qty-input">
+            <button class="btn btn-sm" type="submit">Update</button>
+          </form>
+        </td>
+        <td>₹{{ item.price * item.quantity }}</td>
+        <td>
+          <form method="post" action="{{ url_for('cart_remove', item_id=item_id) }}" class="inline-form">
+            <button class="btn btn-sm btn-danger" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="cart-total">Total: ₹{{ total }}</p>
+  <a class="btn" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+  {% else %}
+  <p>Your cart is empty. <a href="/punjabi">Browse the menu</a> to add something delicious.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

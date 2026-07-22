@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ category.title }} - Kaushik Ji's Kitchen{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>{{ category.title }}</h1>
+  <p>{{ category.subtitle }}</p>
+  <p class="rating">{{ category.rating }} ★ &nbsp;·&nbsp; {{ category.prep_time }}</p>
+</div>
+
+<section>
+  <h2>Menu</h2>
+  {% if items %}
+  <div class="cards">
+    {% for item in items %}
+    <div class="card">
+      {% if item.image_url %}<img class="dish-photo" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %}
+      {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.description }}</p>
+      {% if item.avg_rating %}
+      <p class="rating">{{ item.avg_rating }} ★ <span class="muted small">({{ item.review_count }} review{{ "s" if item.review_count != 1 else "" }})</span></p>
+      {% endif %}
+      <p class="price">₹{{ item.price }}</p>
+      <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
+        <button class="btn btn-sm" type="submit">Add to Cart</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No items available in this category right now.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

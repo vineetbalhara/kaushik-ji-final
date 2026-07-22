@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }} - Authentic Punjabi Cuisine{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <h1>{{ restaurant.name }}</h1>
+  <p>Experience the authentic taste of Punjab with our traditional recipes and fresh ingredients.</p>
+  <a class="btn hero-explore-btn" href="#specialties">
+    Explore Our Menu <span class="arrow">→</span>
+  </a>
+</div>
+
+<section class="offers-row">
+  {% for offer in offers %}
+  <div class="promo-banner">
+    <div class="promo-banner-inner">
+      <h2>{{ offer.heading }}</h2>
+      <p>{{ offer.text }}</p>
+      <a class="btn" href="{{ offer.cta_href }}">{{ offer.cta_label }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section>
+  <h2>Today's Special Offers</h2>
+  <p>Indulge in our chef's special creations, available for a limited time only.</p>
+  <div class="cards">
+    {% for item in featured %}
+    <div class="card">
+      {% if item.image_url %}<img class="dish-photo" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %}
+      <span class="badge">{{ item.badge }}</span>
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.description }}</p>
+      <p class="price">
+        {% if item.original_price %}<del>₹{{ item.original_price }}</del> {% endif %}₹{{ item.price }}
+      </p>
+      <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
+        <button class="btn btn-sm" type="submit">Add to Cart</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="specialties-section" id="specialties">
+  <h2>Our Specialties</h2>
+  <p>Explore our diverse menu categories, each offering authentic flavors and culinary excellence.</p>
+  <div class="cards specialty-cards">
+    {% set icons = {"punjabi": "🍛", "fast-food": "🍔", "dessert": "🍮", "pizza": "🍕", "beverage": "🥤"} %}
+    {% for cat in categories %}
+    <a class="specialty-card" href="/{{ cat.slug }}" style="--specialty-img: url('{{ cat.image_url }}');">
+      <span class="specialty-icon">{{ icons.get(cat.slug, "🍽") }}</span>
+      <span class="specialty-rating">{{ cat.rating }} ★</span>
+      <span class="specialty-body">
+        <h3>{{ cat.title }}</h3>
+        <p>{{ cat.subtitle }}</p>
+        <span class="specialty-meta">
+          <span class="specialty-time">⏱ {{ cat.prep_time }}</span>
+          <span class="specialty-cta">Explore <span class="arrow">→</span></span>
+        </span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>What Our Customers Say</h2>
+  <p>Hear from our satisfied customers about their dining experience with us.</p>
+  <div class="cards testimonials">
+    {% for t in testimonials %}
+    <div class="card testimonial-card">
+      <img class="avatar" src="{{ t.avatar }}" alt="{{ t.name }}">
+      <p class="quote">&ldquo;{{ t.quote }}&rdquo;</p>
+      <h4>{{ t.name }}</h4>
+      <p class="role">{{ t.role }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Popular Items</h2>
+  <div class="cards">
+    {% for item in popular %}
+    <div class="card">
+      {% if item.image_url %}<img class="dish-photo" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %}
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.description }}</p>
+      <p class="price">₹{{ item.price }}</p>
+      <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
+        <button class="btn btn-sm" type="submit">Add to Cart</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Edit" if offer else "Add" }} Offer - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>{{ "Edit" if offer else "Add" }} Offer</h1>
+
+<form method="post" class="form-card">
+  <label>Heading
+    <input type="text" name="heading" value="{{ offer.heading if offer else '' }}" required>
+  </label>
+  <label>Text
+    <textarea name="text" rows="3" required>{{ offer.text if offer else '' }}</textarea>
+  </label>
+  <label>Button Label
+    <input type="text" name="cta_label" value="{{ offer.cta_label if offer else '' }}" required>
+  </label>
+  <label>Button Link (e.g. "/punjabi")
+    <input type="text" name="cta_href" value="{{ offer.cta_href if offer else '' }}" required>
+  </label>
+  <label>Sort Order (lower shows first)
+    <input type="number" name="sort_order" value="{{ offer.sort_order if offer else 0 }}">
+  </label>
+  {% if offer %}
+  <label class="checkbox-label">
+    <input type="checkbox" name="is_active" {% if offer.is_active %}checked{% endif %}>
+    Show on homepage
+  </label>
+  {% endif %}
+  <button class="btn" type="submit">{{ "Save Changes" if offer else "Add Offer" }}</button>
+  <a href="{{ url_for('admin.offers_list') }}">Cancel</a>
+</form>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Checkout - Kaushik Ji's Kitchen{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Checkout</h1>
+</div>
+
+<section>
+  <div class="checkout-layout">
+    <form method="post" class="form-card">
+      <label>Full Name
+        <input type="text" name="name" value="{{ current_user.name if current_user else '' }}" required>
+      </label>
+      <label>Phone Number
+        <input type="tel" name="phone" value="{{ current_user.phone if current_user else '' }}" required>
+      </label>
+      <label>Email Address
+        <input type="email" name="email" value="{{ current_user.email if current_user else '' }}" required>
+      </label>
+      <p class="field-hint">We'll send your order confirmation to this email.</p>
+      <label>Delivery Address
+        <textarea name="address" rows="3" required>{{ current_user.address if current_user else '' }}</textarea>
+      </label>
+
+      <fieldset class="payment-method-picker">
+        <legend>Payment Method</legend>
+
+        <label class="payment-option">
+          <input type="radio" name="payment_method" value="UPI" checked>
+          <span>Pay by UPI (Scan QR Code)</span>
+        </label>
+
+        <div id="upi-payment-panel" class="upi-panel">
+          <img class="upi-qr-img" src="{{ upi_qr_url }}" alt="UPI QR code for Tanisha Kaushik, UPI ID 9818575622@ptsbi, pre-filled for ₹{{ total }}">
+          <p class="upi-id">UPI ID: <strong>9818575622@ptsbi</strong></p>
+          <p class="field-hint">This QR is generated for your exact order total — scan it with any UPI app (Paytm, PhonePe, GPay, BHIM) and the amount ₹{{ total }} will be filled in automatically. Then enter the transaction reference / UTR number below so we can confirm your payment.</p>
+          <label>UPI Transaction ID / UTR
+            <input type="text" name="upi_txn_id" placeholder="e.g. 123456789012">
+          </label>
+        </div>
+
+        <label class="payment-option">
+          <input type="radio" name="payment_method" value="COD">
+          <span>Cash on Delivery</span>
+        </label>
+      </fieldset>
+
+      <button class="btn" type="submit">Place Order</button>
+      {% if not current_user %}
+      <p class="auth-switch"><a href="{{ url_for('accounts.login', next=url_for('checkout')) }}">Log in</a> to save these details for next time.</p>
+      {% endif %}
+    </form>
+
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      <ul class="order-summary-list">
+        {% for item_id, item in cart.items() %}
+        <li>{% if item.image_url %}<img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %} {{ item.name }} × {{ item.quantity }} — ₹{{ item.price * item.quantity }}</li>
+        {% endfor %}
+      </ul>
+      <p class="cart-total">Total: ₹{{ total }}</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

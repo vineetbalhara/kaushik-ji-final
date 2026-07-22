@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block title %}Reviews - Admin{% endblock %}
+{% block admin_content %}
+
+<h1>Ratings &amp; Reviews</h1>
+
+<table class="data-table">
+  <thead><tr><th>Item</th><th>Rating</th><th>Comment</th><th>Customer</th><th>Order</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+    {% for r in reviews %}
+    <tr>
+      <td>{{ r.item_name }}</td>
+      <td>{{ "★" * r.rating }}{{ "☆" * (5 - r.rating) }}</td>
+      <td>{{ r.comment or "—" }}</td>
+      <td>{{ r.customer_name }}</td>
+      <td>#{{ r.order_ref }}</td>
+      <td>{{ r.created_at }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.review_delete', review_id=r.id) }}" class="inline-form" onsubmit="return confirm('Remove this review?');">
+          <button class="link-btn btn-danger-text" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No reviews yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

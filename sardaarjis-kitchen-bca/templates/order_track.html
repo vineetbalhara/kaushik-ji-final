@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} - {{ restaurant.name }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Order #{{ order.id }}</h1>
+  <p><span class="status status-{{ order.status | replace(' ', '-') | lower }}">{{ order.status }}</span> · Placed {{ order.created_at }}</p>
+</div>
+
+<section>
+  <div class="order-summary">
+    <p><strong>Delivering to:</strong> {{ order.address }}</p>
+    <p><strong>Phone:</strong> {{ order.phone }} &nbsp;·&nbsp; <strong>Email:</strong> {{ order.email or "—" }}</p>
+    <p class="cart-total">Total: ₹{{ order.total_amount }}</p>
+  </div>
+
+  <h2>Items</h2>
+  <div class="cards">
+    {% for item in items %}
+    <div class="card">
+      {% if item.image_url %}<img class="dish-thumb" src="{{ item.image_url }}" alt="{{ item.item_name }}">{% endif %}
+      <h3>{{ item.item_name }}</h3>
+      <p>Qty {{ item.quantity }} — ₹{{ item.price * item.quantity }}</p>
+
+      {% if order.status == "Delivered" and item.menu_item_id %}
+        {% if item.review_id %}
+          <p class="rating">{{ "★" * item.my_rating }}{{ "☆" * (5 - item.my_rating) }} — thanks for rating this!</p>
+          {% if item.my_comment %}<p>"{{ item.my_comment }}"</p>{% endif %}
+          <details>
+            <summary>Edit your review</summary>
+            <form method="post" action="{{ url_for('accounts.review_submit', order_id=order.id, menu_item_id=item.menu_item_id) }}" class="form-card">
+              <label>Rating
+                <select name="rating">
+                  {% for n in [5, 4, 3, 2, 1] %}
+                  <option value="{{ n }}" {% if item.my_rating == n %}selected{% endif %}>{{ n }} star{{ "s" if n != 1 else "" }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <label>Comment (optional)
+                <textarea name="comment" rows="2">{{ item.my_comment or "" }}</textarea>
+              </label>
+              <button class="btn btn-sm" type="submit">Update Review</button>
+            </form>
+          </details>
+        {% else %}
+          <form method="post" action="{{ url_for('accounts.review_submit', order_id=order.id, menu_item_id=item.menu_item_id) }}" class="form-card">
+            <label>Rate this dish
+              <select name="rating" required>
+                <option value="">Choose a rating</option>
+                {% for n in [5, 4, 3, 2, 1] %}
+                <option value="{{ n }}">{{ n }} star{{ "s" if n != 1 else "" }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Comment (optional)
+              <textarea name="comment" rows="2" placeholder="How was it?"></textarea>
+            </label>
+            <button class="btn btn-sm" type="submit">Submit Review</button>
+          </form>
+        {% endif %}
+      {% elif order.status != "Delivered" %}
+        <p class="field-hint">You can rate this dish once your order is delivered.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <a href="{{ url_for('accounts.account') }}">← Back to My Account</a>
+</section>
+
+{% endblock %}

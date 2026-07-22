@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Search{% if query %} - "{{ query }}"{% endif %} - Kaushik Ji's Kitchen{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Search Results</h1>
+  {% if query %}
+  <p>{{ results|length }} result{{ '' if results|length == 1 else 's' }} for "{{ query }}"</p>
+  {% else %}
+  <p>Type a dish name or ingredient in the search box above to get started.</p>
+  {% endif %}
+</div>
+
+<section>
+  {% if query and results %}
+  <div class="cards">
+    {% for item in results %}
+    <div class="card">
+      {% if item.image_url %}<img class="dish-photo" src="{{ item.image_url }}" alt="{{ item.name }}">{% endif %}
+      {% if item.badge %}<span class="badge">{{ item.badge }}</span>{% endif %}
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.description }}</p>
+      <p class="price">
+        {% if item.original_price %}<del>₹{{ item.original_price }}</del> {% endif %}₹{{ item.price }}
+      </p>
+      <p class="rating"><a href="/{{ item.category_slug }}">{{ item.category_title }}</a></p>
+      <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
+        <button class="btn btn-sm" type="submit">Add to Cart</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif query %}
+  <p>No dishes matched "{{ query }}". Try a different name, like "Paneer" or "Pizza".</p>
+  {% endif %}
+</section>
+
+{% endblock %}
