@@ -20,6 +20,8 @@
       <p>{{ item.description }}</p>
       {% if item.avg_rating %}
       <p class="rating">{{ item.avg_rating }} ★ <span class="muted small">({{ item.review_count }} review{{ "s" if item.review_count != 1 else "" }})</span></p>
+      {% else %}
+      <p class="rating muted small">Be the first to review</p>
       {% endif %}
       <p class="price">₹{{ item.price }}</p>
       <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
