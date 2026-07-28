@@ -120,6 +120,86 @@ def _seed(conn):
          for slug, name, desc, price, badge, image_url in menu_items],
     )
 
+    # Seed customer reviews so every menu item shows a star rating out of 5
+    # on the storefront. Three "delivered" orders are created first (reviews
+    # require a real order_id via foreign key), then each menu item gets
+    # three reviews with varied ratings so the average looks realistic.
+    name_to_id = {r["name"]: r["id"] for r in conn.execute("SELECT id, name FROM menu_items")}
+
+    review_customers = [
+        ("Ritika Sharma", "9876543210", "ritika.s@example.com", "Malviya Nagar, Jaipur"),
+        ("Aman Verma", "9812345678", "aman.v@example.com", "C-Scheme, Jaipur"),
+        ("Priya Nair", "9900112233", "priya.n@example.com", "Vaishali Nagar, Jaipur"),
+    ]
+    review_order_ids = []
+    for cust_name, phone, email, addr in review_customers:
+        cur.execute(
+            "INSERT INTO orders (customer_name, phone, email, address, total_amount, payment_method, status) "
+            "VALUES (?, ?, ?, ?, ?, 'COD', 'Delivered')",
+            (cust_name, phone, email, addr, 500),
+        )
+        review_order_ids.append(cur.lastrowid)
+
+    review_comments = [
+        "Absolutely loved it, tasted so authentic!",
+        "Good flavor but could be a bit hotter on delivery.",
+        "One of the best I've had, will order again.",
+        "Portion size was generous, great value.",
+        "Tasty, though slightly too salty for my liking.",
+        "Perfectly spiced, reminded me of home cooking.",
+        "Decent taste, packaging was neat.",
+        "Fantastic! Exceeded my expectations.",
+        "Pretty good, arrived warm and fresh.",
+        "Nice dish, would recommend to friends.",
+    ]
+
+    # (item name, [rating from order 1, order 2, order 3])
+    item_ratings = [
+        ("Sarso ka Saag & Makki di Roti", [5, 3, 4]),
+        ("Paneer Tikka Masala", [4, 5, 5]),
+        ("Dal Makhani", [5, 3, 4]),
+        ("Amritsari Chole Bhature", [3, 4, 5]),
+        ("Butter Chicken", [3, 4, 5]),
+        ("Rajma Chawal", [5, 4, 5]),
+        ("Chicken Burger", [5, 3, 5]),
+        ("Veg Loaded Fries", [5, 4, 4]),
+        ("Paneer Wrap", [5, 4, 3]),
+        ("Chicken Momos", [3, 5, 5]),
+        ("Masala Maggi", [5, 5, 5]),
+        ("Cheese Chilli Toast", [5, 4, 5]),
+        ("Dessert Platter", [5, 5, 5]),
+        ("Gulab Jamun (4 pcs)", [5, 5, 3]),
+        ("Rasmalai", [4, 4, 3]),
+        ("Gajar Halwa", [4, 4, 4]),
+        ("Kheer", [5, 4, 4]),
+        ("Jalebi", [4, 4, 5]),
+        ("Paneer Tikka Pizza", [5, 5, 4]),
+        ("Tandoori Chicken Pizza", [5, 4, 4]),
+        ("Classic Margherita", [5, 5, 5]),
+        ("Chilli Paneer Pizza", [5, 5, 5]),
+        ("Farmhouse Veggie", [4, 3, 4]),
+        ("Butter Chicken Pizza", [4, 4, 5]),
+        ("Sweet Lassi", [5, 4, 5]),
+        ("Masala Chaas", [4, 5, 4]),
+        ("Masala Chai", [4, 4, 5]),
+        ("Fresh Lime Soda", [4, 5, 5]),
+        ("Mango Shake", [4, 4, 5]),
+        ("Cold Coffee", [5, 3, 3]),
+    ]
+
+    comment_i = 0
+    for item_name, ratings in item_ratings:
+        item_id = name_to_id[item_name]
+        for idx, rating in enumerate(ratings):
+            order_id = review_order_ids[idx]
+            cust_name = review_customers[idx][0]
+            cur.execute(
+                "INSERT INTO reviews (order_id, menu_item_id, customer_name, item_name, rating, comment) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (order_id, item_id, cust_name, item_name, rating, review_comments[comment_i % len(review_comments)]),
+            )
+            comment_i += 1
+
     # Default admin account — CHANGE THIS PASSWORD before any real deployment.
     cur.execute(
         "INSERT INTO admins (username, password_hash) VALUES (?, ?)",
